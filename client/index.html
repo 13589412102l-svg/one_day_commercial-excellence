@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI痛点优化平台</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; background: #f0f2f5; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Header */
+    .header { background: #001529; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .header h2 { color: #fff; font-size: 20px; font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .header-btn { background: #1890ff; color: #fff; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    .header-btn:hover { background: #40a9ff; }
+    .header-user { color: #fff; display: flex; align-items: center; gap: 8px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #1890ff; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
+
+    /* Container */
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+    /* Banner */
+    .banner { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 40px; color: #fff; margin-bottom: 24px; text-align: center; }
+    .banner h1 { font-size: 32px; margin-bottom: 12px; }
+    .banner p { font-size: 16px; opacity: 0.9; }
+
+    /* Stats */
+    .stats { display: flex; gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #fff; border-radius: 8px; padding: 20px; flex: 1; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .stat-num { font-size: 32px; font-weight: 600; color: #1890ff; }
+    .stat-label { color: #666; margin-top: 8px; }
+
+    /* Filters */
+    .filters { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 24px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .filter-select { min-width: 160px; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+    .filter-input { width: 220px; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+    .filter-btn { background: #1890ff; color: #fff; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    .filter-btn:hover { background: #40a9ff; }
+
+    /* Industry Tags */
+    .industry-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .industry-tag { background: #fff; padding: 8px 16px; border-radius: 20px; font-size: 14px; cursor: pointer; transition: all 0.3s; border: 1px solid #d9d9d9; }
+    .industry-tag:hover { border-color: #1890ff; color: #1890ff; }
+    .industry-tag.active { background: #1890ff; color: #fff; border-color: #1890ff; }
+
+    /* Painpoint Card */
+    .painpoint-card { background: #fff; border-radius: 8px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; transition: all 0.3s; }
+    .painpoint-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); transform: translateY(-2px); }
+    .painpoint-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .painpoint-title { font-size: 18px; font-weight: 600; color: #333; }
+    .painpoint-tag { background: #e6f7ff; color: #1890ff; padding: 4px 12px; border-radius: 4px; font-size: 12px; }
+    .painpoint-desc { color: #666; font-size: 14px; line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 16px; }
+    .painpoint-footer { display: flex; justify-content: space-between; align-items: center; color: #999; font-size: 13px; }
+    .painpoint-author { display: flex; align-items: center; gap: 8px; }
+    .painpoint-stats { display: flex; gap: 16px; }
+    .painpoint-stats span { display: flex; align-items: center; gap: 4px; }
+
+    /* AI Solution */
+    .ai-solution { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 8px; padding: 16px; margin-top: 16px; color: #fff; }
+    .ai-solution-header { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 8px; }
+    .ai-badge { background: #fff; color: #f5576c; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal { background: #fff; border-radius: 8px; padding: 32px; width: 90%; max-width: 420px; }
+    .modal-title { font-size: 20px; font-weight: 600; margin-bottom: 24px; text-align: center; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; }
+    .form-input { width: 100%; padding: 10px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+    .form-input:focus { outline: none; border-color: #1890ff; box-shadow: 0 0 0 2px rgba(24,144,255,0.2); }
+    .form-textarea { width: 100%; padding: 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; min-height: 120px; resize: vertical; }
+    .form-select { width: 100%; padding: 10px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+    .submit-btn { width: 100%; background: #1890ff; color: #fff; border: none; padding: 12px; border-radius: 4px; font-size: 16px; cursor: pointer; margin-top: 8px; }
+    .submit-btn:hover { background: #40a9ff; }
+    .switch-mode { text-align: center; margin-top: 16px; color: #666; }
+    .switch-mode a { color: #1890ff; cursor: pointer; }
+    .close-btn { position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 20px; cursor: pointer; color: #999; }
+
+    /* Loading & Empty */
+    .loading { text-align: center; padding: 60px; color: #999; font-size: 16px; }
+    .empty { text-align: center; padding: 60px; color: #999; }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+
+    /* Pagination */
+    .pagination { display: flex; justify-content: center; margin-top: 24px; gap: 8px; }
+    .page-btn { background: #fff; border: 1px solid #d9d9d9; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    .page-btn:hover { border-color: #1890ff; color: #1890ff; }
+    .page-btn.active { background: #1890ff; color: #fff; border-color: #1890ff; }
+
+    /* Detail Modal */
+    .detail-modal { background: #fff; border-radius: 12px; padding: 32px; width: 90%; max-width: 800px; max-height: 80vh; overflow-y: auto; }
+    .detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+    .detail-title { font-size: 24px; font-weight: 600; color: #333; }
+    .detail-meta { display: flex; gap: 16px; color: #999; margin: 16px 0; }
+    .detail-content { font-size: 15px; line-height: 1.8; color: #333; white-space: pre-wrap; }
+    .detail-actions { display: flex; gap: 12px; margin-top: 24px; padding-top: 24px; border-top: 1px solid #f0f0f0; }
+    .action-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 4px; cursor: pointer; background: #f7f8fa; border: none; font-size: 14px; }
+    .action-btn:hover { background: #e6e8eb; }
+    .action-btn.active { color: #ff4d4f; }
+
+    /* Comments */
+    .comments { margin-top: 24px; }
+    .comment-input { display: flex; gap: 12px; margin-bottom: 16px; }
+    .comment-input textarea { flex: 1; padding: 12px; border: 1px solid #d9d9d9; border-radius: 4px; resize: none; min-height: 80px; }
+    .comment-list { margin-top: 16px; }
+    .comment-item { padding: 16px 0; border-bottom: 1px solid #f0f0f0; }
+    .comment-author { font-weight: 500; margin-bottom: 8px; }
+    .comment-content { color: #333; }
+    .comment-time { color: #999; font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const API = 'http://localhost:3001/api';
+
+    function App() {
+      const [user, setUser] = useState(null);
+      const [token, setToken] = useState(localStorage.getItem('token'));
+      const [showLogin, setShowLogin] = useState(false);
+      const [showCreate, setShowCreate] = useState(false);
+      const [showDetail, setShowDetail] = useState(null);
+
+      useEffect(() => {
+        if (token) {
+          fetch(API + '/auth/me', { headers: { Authorization: 'Bearer ' + token } })
+            .then(r => r.json())
+            .then(d => { if (d.user) setUser(d.user); else { localStorage.removeItem('token'); setToken(null); }})
+            .catch(() => { localStorage.removeItem('token'); setToken(null); });
+        }
+      }, [token]);
+
+      const handleLogin = (data) => {
+        fetch(API + '/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        }).then(r => r.json()).then(d => {
+          if (d.token) {
+            localStorage.setItem('token', d.token);
+            setToken(d.token);
+            setUser(d.user);
+            setShowLogin(false);
+          } else {
+            alert(d.error || '登录失败');
+          }
+        });
+      };
+
+      const handleRegister = (data) => {
+        fetch(API + '/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        }).then(r => r.json()).then(d => {
+          if (d.token) {
+            localStorage.setItem('token', d.token);
+            setToken(d.token);
+            setUser(d.user);
+            setShowLogin(false);
+          } else {
+            alert(d.error || '注册失败');
+          }
+        });
+      };
+
+      const logout = () => {
+        localStorage.removeItem('token');
+        setToken(null);
+        setUser(null);
+      };
+
+      return (
+        <div>
+          <header className="header">
+            <h2>AI痛点优化平台</h2>
+            <div className="header-right">
+              {user ? (
+                <div className="header-user">
+                  <div className="avatar">{user.username[0].toUpperCase()}</div>
+                  <span>{user.username}</span>
+                  <button className="header-btn" onClick={logout}>退出</button>
+                </div>
+              ) : (
+                <button className="header-btn" onClick={() => setShowLogin(true)}>登录 / 注册</button>
+              )}
+            </div>
+          </header>
+
+          <div className="container">
+            <div className="banner">
+              <h1>发现行业痛点，AI助力优化</h1>
+              <p>汇聚各行业从业者的真实痛点，AI智能分析提供优化方案</p>
+            </div>
+
+            <div className="stats">
+              <div className="stat-card">
+                <div className="stat-num">10</div>
+                <div className="stat-label">行业分类</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-num">0</div>
+                <div className="stat-label">痛点总数</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-num">0</div>
+                <div className="stat-label">AI方案</div>
+              </div>
+            </div>
+
+            <PainpointList
+              token={token}
+              user={user}
+              onCreateClick={() => token ? setShowCreate(true) : setShowLogin(true)}
+              onDetailClick={setShowDetail}
+            />
+          </div>
+
+          {showLogin && <LoginModal onClose={() => setShowLogin(false)} onLogin={handleLogin} onRegister={handleRegister} />}
+          {showCreate && <CreateModal onClose={() => setShowCreate(false)} token={token} onSuccess={() => setShowCreate(false)} />}
+          {showDetail && <DetailModal painpoint={showDetail} token={token} user={user} onClose={() => setShowDetail(null)} />}
+        </div>
+      );
+    }
+
+    function PainpointList({ token, user, onCreateClick, onDetailClick }) {
+      const [industries, setIndustries] = useState([]);
+      const [painpoints, setPainpoints] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [page, setPage] = useState(1);
+      const [industryId, setIndustryId] = useState('');
+      const [keyword, setKeyword] = useState('');
+
+      useEffect(() => {
+        fetch(API + '/industries').then(r => r.json()).then(d => setIndustries(d.data || [])).catch(console.error);
+      }, []);
+
+      useEffect(() => {
+        setLoading(true);
+        let url = API + '/painpoints?page=' + page + '&pageSize=10';
+        if (industryId) url += '&industry_id=' + industryId;
+        if (keyword) url += '&keyword=' + encodeURIComponent(keyword);
+        fetch(url).then(r => r.json()).then(d => { setPainpoints(d.data || []); setLoading(false); }).catch(e => { console.error(e); setLoading(false); });
+      }, [page, industryId, keyword]);
+
+      return (
+        <div>
+          <div className="filters">
+            <select className="filter-select" value={industryId} onChange={e => setIndustryId(e.target.value)}>
+              <option value="">所有行业</option>
+              {industries.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
+            </select>
+            <input className="filter-input" placeholder="搜索痛点..." value={keyword} onChange={e => setKeyword(e.target.value)} />
+            <button className="filter-btn" onClick={onCreateClick}>+ 发布痛点</button>
+          </div>
+
+          <div className="industry-tags">
+            <span className={'industry-tag ' + (industryId === '' ? 'active' : '')} onClick={() => setIndustryId('')}>全部</span>
+            {industries.map(i => <span key={i.id} className={'industry-tag ' + (industryId == i.id ? 'active' : '')} onClick={() => setIndustryId(i.id)}>{i.name}</span>)}
+          </div>
+
+          {loading && <div className="loading">加载中...</div>}
+          {!loading && painpoints.length === 0 && <div className="empty"><div className="empty-icon">📝</div><p>暂无痛点，点击"发布痛点"创建第一个</p></div>}
+          {!loading && painpoints.map(p => (
+            <div key={p.id} className="painpoint-card" onClick={() => onDetailClick(p)}>
+              <div className="painpoint-header">
+                <div className="painpoint-title">{p.title}</div>
+                <span className="painpoint-tag">{p.industry_name}</span>
+              </div>
+              <div className="painpoint-desc">{p.description}</div>
+              <div className="painpoint-footer">
+                <div className="painpoint-author">
+                  <span className="avatar" style={{width:24,height:24,fontSize:12}}>{p.username ? p.username[0].toUpperCase() : '?'}</span>
+                  <span>{p.username}</span>
+                </div>
+                <div className="painpoint-stats">
+                  <span>👁 {p.view_count}</span>
+                  <span>👍 {p.like_count || 0}</span>
+                  <span>💬 {p.comment_count || 0}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <div className="pagination">
+            {[1,2,3].map(i => <button key={i} className={'page-btn ' + (page === i ? 'active' : '')} onClick={() => setPage(i)}>{i}</button>)}
+          </div>
+        </div>
+      );
+    }
+
+    function LoginModal({ onClose, onLogin, onRegister }) {
+      const [isRegister, setIsRegister] = useState(false);
+      const [form, setForm] = useState({ username: '', email: '', password: '' });
+
+      const submit = () => {
+        if (isRegister) onRegister(form);
+        else onLogin({ email: form.email, password: form.password });
+      };
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <button className="close-btn" onClick={onClose}>×</button>
+            <div className="modal-title">{isRegister ? '注册账号' : '登录'}</div>
+            {isRegister && <div className="form-group"><label className="form-label">用户名</label><input className="form-input" value={form.username} onChange={e => setForm({...form, username: e.target.value})} placeholder="请输入用户名" /></div>}
+            <div className="form-group"><label className="form-label">邮箱</label><input className="form-input" type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="请输入邮箱" /></div>
+            <div className="form-group"><label className="form-label">密码</label><input className="form-input" type="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} placeholder="请输入密码" /></div>
+            <button className="submit-btn" onClick={submit}>{isRegister ? '注册' : '登录'}</button>
+            <div className="switch-mode">{isRegister ? '已有账号？' : '没有账号？'}<a onClick={() => setIsRegister(!isRegister)}>{isRegister ? '立即登录' : '立即注册'}</a></div>
+          </div>
+        </div>
+      );
+    }
+
+    function CreateModal({ onClose, token, onSuccess }) {
+      const [form, setForm] = useState({ title: '', description: '', industry_id: '' });
+      const [industries, setIndustries] = useState([]);
+
+      useEffect(() => {
+        fetch(API + '/industries').then(r => r.json()).then(d => setIndustries(d.data || [])).catch(console.error);
+      }, []);
+
+      const submit = () => {
+        if (!form.title || !form.description || !form.industry_id) { alert('请填写完整信息'); return; }
+        fetch(API + '/painpoints', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify(form)
+        }).then(r => r.json()).then(d => {
+          if (d.id) { onSuccess(); alert('发布成功！'); }
+          else alert(d.error || '发布失败');
+        });
+      };
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" style={{maxWidth:600}} onClick={e => e.stopPropagation()}>
+            <button className="close-btn" onClick={onClose}>×</button>
+            <div className="modal-title">发布痛点</div>
+            <div className="form-group"><label className="form-label">标题</label><input className="form-input" value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="简明扼要地描述痛点" /></div>
+            <div className="form-group"><label className="form-label">行业分类</label><select className="form-select" value={form.industry_id} onChange={e => setForm({...form, industry_id: e.target.value})}><option value="">请选择行业</option>{industries.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></div>
+            <div className="form-group"><label className="form-label">详细描述</label><textarea className="form-textarea" value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="详细描述你遇到的痛点问题，包括背景、具体场景、影响等..." /></div>
+            <button className="submit-btn" onClick={submit}>发布</button>
+          </div>
+        </div>
+      );
+    }
+
+    function DetailModal({ painpoint, token, user, onClose }) {
+      const [comments, setComments] = useState([]);
+      const [newComment, setNewComment] = useState('');
+      const [liked, setLiked] = useState(false);
+      const [aiSolution, setAiSolution] = useState(null);
+
+      useEffect(() => {
+        fetch(API + '/painpoints/' + painpoint.id + '/comments').then(r => r.json()).then(d => setComments(d.data || [])).catch(console.error);
+      }, [painpoint]);
+
+      const handleLike = () => {
+        if (!token) { alert('请先登录'); return; }
+        fetch(API + '/painpoints/' + painpoint.id + '/like', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }).then(r => r.json()).then(d => setLiked(d.liked)).catch(console.error);
+      };
+
+      const handleComment = () => {
+        if (!token) { alert('请先登录'); return; }
+        if (!newComment.trim()) return;
+        fetch(API + '/painpoints/' + painpoint.id + '/comments', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ content: newComment }) }).then(r => r.json()).then(d => { setNewComment(''); fetch(API + '/painpoints/' + painpoint.id + '/comments').then(r => r.json()).then(d => setComments(d.data || [])); }).catch(console.error);
+      };
+
+      const generateAI = () => {
+        if (!token) { alert('请先登录'); return; }
+        fetch(API + '/painpoints/' + painpoint.id + '/solution/generate', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }).then(r => r.json()).then(d => { if (d.solution) setAiSolution(d.solution.content); else alert(d.error || '生成失败'); }).catch(console.error);
+      };
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="detail-modal" onClick={e => e.stopPropagation()}>
+            <button className="close-btn" onClick={onClose}>×</button>
+            <div className="detail-header">
+              <div className="detail-title">{painpoint.title}</div>
+              <span className="painpoint-tag">{painpoint.industry_name}</span>
+            </div>
+            <div className="detail-meta">
+              <span>👤 {painpoint.username}</span>
+              <span>👁 {painpoint.view_count} 次浏览</span>
+              <span>👍 {painpoint.like_count || 0}</span>
+            </div>
+            <div className="detail-content">{painpoint.description}</div>
+
+            {aiSolution && <div className="ai-solution"><div className="ai-solution-header"><span className="ai-badge">AI</span>智能优化方案</div>{aiSolution}</div>}
+
+            <div className="detail-actions">
+              <button className={'action-btn ' + (liked ? 'active' : '')} onClick={handleLike}>{liked ? '❤️ 已赞' : '👍 点赞'}</button>
+              <button className="action-btn" onClick={generateAI}>🤖 生成AI方案</button>
+            </div>
+
+            <div className="comments">
+              <div className="comment-input">
+                <textarea placeholder="写下你的评论..." value={newComment} onChange={e => setNewComment(e.target.value)} />
+                <button className="filter-btn" onClick={handleComment}>发表</button>
+              </div>
+              <div className="comment-list">
+                {comments.map(c => (
+                  <div key={c.id} className="comment-item">
+                    <div className="comment-author">{c.username}</div>
+                    <div className="comment-content">{c.content}</div>
+                    <div className="comment-time">{c.created_at}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
